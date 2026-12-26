@@ -1,0 +1,22 @@
+/* 品牌設計變數，色碼取自 CIS 原始檔 */
+@font-face { font-family: "GenSenRounded2 TW Web"; font-weight: 400; font-display: swap; src: url(../assets/fonts/GenSenRounded2TW-R.woff) format("woff"); }
+@font-face { font-family: "GenSenRounded2 TW Web"; font-weight: 500; font-display: swap; src: url(../assets/fonts/GenSenRounded2TW-M.woff) format("woff"); }
+@font-face { font-family: "GenSenRounded2 TW Web"; font-weight: 700; font-display: swap; src: url(../assets/fonts/GenSenRounded2TW-B.woff) format("woff"); }
+:root {
+  --orange: #f3981c;
+  --orange-deep: #f08300;
+  --orange-soft: #f9c37d;
+  --yellow: #fff33f;
+  --yellow-soft: #fffabe;
+  --green: #b8d200;
+  --green-soft: #f2f6da;
+  --blue: #83ccd2;
+  --cream: #fef7f2;
+  --white: #ffffff;
+  --ink: #3d3a39;
+  --ink-2: #595757;
+  --line: #e7e0dd;
+  --r-s: 12px; --r-m: 20px; --r-l: 28px; --r-full: 999px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --font: "GenSenRounded2 TW Web", "GenSenRounded2 TW", "源泉圓體月", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
