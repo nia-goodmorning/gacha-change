@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>核心邏輯測試</title>
+<link rel="stylesheet" href="css/tokens.css"><style>body{font:500 16px/1.7 var(--font);color:var(--ink);background:var(--cream);max-width:860px;margin:auto;padding:32px 20px}h1{font-weight:700}li{padding:8px 0;border-bottom:2px solid var(--line);list-style:none}ul{padding:0}b{display:inline-block;min-width:52px;text-align:center;border-radius:99px;margin-right:10px;background:var(--green)}.x b{background:var(--orange)}</style></head>
+<body><h1>核心邏輯測試</h1><p id="sum"></p><ul id="out"></ul><p>測試使用獨立的儲存空間，不會影響展示資料。</p>
+<script>const STORE_KEY = 'gacha-change-test';</script><script src="js/data.js"></script><script src="js/store.js"></script>
+<script>
+const res = []; const T = (n, f) => { let e = ''; try { const r = f(); if (r !== true) e = String(r); } catch (x) { e = String(x); } res.push([n, e]); };
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b) || `預期 ${JSON.stringify(b)}，實際 ${JSON.stringify(a)}`;
+const all = (...r) => r.find(x => x !== true) || true;
+const st = id => Store.load().students[id], A = 'B11400001', B = 'B11400002';
+const item = (o = {}) => Object.assign({ owner: A, id: 'GC-9001', name: '測試收納盒', label: '收納盒', cat: 'living', cond: '近全新', note: '', passed: true }, o);
+const box = () => Store.stock('living').find(r => r.label === '收納盒');
+const fresh = p => { Store.seed(); if (p) Store.setPhase(p); };
+
+T('初始資料：已募集＝可抽取＝發放代幣，且每位學生的餘額等於取得紀錄總和', () => { fresh(); const s = Store.stats(); return all(eq([s.collected, s.available, s.issued, s.redeemed], [112, 112, 112, 0]), eq(Object.values(Store.s.students).every(x => x.tokens === x.log.length), true), eq([st(A).tokens, st(B).tokens, st('B11400003').tokens], [0, 3, 1])); });
+T('登記合格物品：代幣 0 → 1，並新增取得紀錄', () => { fresh(); const r = Store.register(item()); return all(eq(r.ok, true), eq([st(A).tokens, st(A).log.length], [1, 1]), eq(box().available, 11)); });
+T('同一物品編號不能重複發幣', () => { const r = Store.register(item()); return all(eq(r.ok, false), eq(st(A).tokens, 1)); });
+T('未通過審核不能登記，也不發幣', () => { const r = Store.register(item({ id: 'GC-9002', passed: false })); return all(eq(r.ok, false), eq(st(A).tokens, 1)); });
+T('學號格式錯誤會被拒絕', () => eq(Store.register(item({ id: 'GC-9003', owner: '123' })).ok, false));
+T('期末出清階段不能兌換、不能抽選', () => all(eq(Store.redeem(st(A).voucher, 1).ok, false), eq(Store.draw('living', 'CARD-001').ok, false)));
+let used;
+T('兌換：代幣 1 → 0，並新增兌換紀錄', () => { Store.setPhase('exchange'); used = st(A).voucher; const r = Store.redeem(used, 1); return all(eq(r.ok, true), eq([st(A).tokens, st(A).log[1].type, st(A).log[1].bal], [0, 'redeem', 0])); });
+T('用過的兌換憑證不能再次核銷', () => all(eq(Store.redeem(used, 1).ok, false), eq(st(A).tokens, 0)));
+T('不能兌換超過持有的數量，也不接受 0、負數與小數', () => { const v = st(B).voucher; return all(eq([4, 0, -1, 1.5].map(n => Store.redeem(v, n).ok), [false, false, false, false]), eq(st(B).tokens, 3)); });
+T('部分兌換後餘額正確，並產生新的憑證', () => { const v = st(B).voucher; Store.redeem(v, 2); return all(eq(st(B).tokens, 1), eq(!!st(B).voucher && st(B).voucher !== v, true)); });
+T('開學階段不能登記物品', () => eq(Store.register(item({ id: 'GC-9004' })).ok, false));
+/* 庫存：先移走其他品項，確保抽到收納盒 */
+const onlyBoxes = () => { fresh('exchange'); Store.s.items.filter(i => i.cat === 'living' && i.label !== '收納盒').forEach(i => Store.editItem(i.id, Object.assign({}, i, { cat: 'decor' }))); };
+T('庫存：收納盒 10 → 抽中 9 → 領取維持 9', () => { onlyBoxes(); const a = box().available, r = Store.draw('living', 'CARD-001'), b = box().available; Store.settle(r.draw.id, 'claimed'); return eq([a, b, box().available, box().claimed], [10, 9, 9, 1]); });
+T('庫存：收納盒 10 → 抽中 9 → 放棄恢復 10，代幣不變，保留操作紀錄', () => { onlyBoxes(); const t = Store.stats().redeemed + st(B).tokens, r = Store.draw('living', 'CARD-001'), b = box().available; Store.settle(r.draw.id, 'abandoned'); const it = Store.s.items.find(i => i.id === r.item.id); return all(eq([b, box().available, it.status], [9, 10, 'available']), eq(Store.stats().redeemed + st(B).tokens, t), eq(it.log.slice(-2).map(l => /抽中|放棄/.test(l.text)), [true, true])); });
+T('同一筆結果只能操作一次', () => { fresh('exchange'); const r = Store.draw('fun', 'CARD-001'); Store.settle(r.draw.id, 'claimed'); return all(eq(Store.settle(r.draw.id, 'abandoned').ok, false), eq(Store.settle(r.draw.id, 'claimed').ok, false), eq(Store.stats().claimed, 1)); });
+T('領取後的抽選卡不能重複使用', () => eq(Store.draw('fun', 'CARD-001').ok, false));
+T('等待領取的抽選卡不能再抽；放棄後可以再次使用', () => { const r = Store.draw('fun', 'CARD-002'), x = Store.draw('fun', 'card-002').ok; Store.settle(r.draw.id, 'abandoned'); return eq([x, Store.draw('fun', 'CARD-002').ok], [false, true]); });
+T('連續抽完一個大類：全部屬於指定大類、沒有重複，抽完後提示無庫存', () => { fresh('exchange'); const n = Store.available('electric'), got = []; for (let i = 0; i < n; i++) got.push(Store.draw('electric', 'E-' + (100 + i)).item); const x = Store.draw('electric', 'E-999'); return all(eq(got.every(i => i.cat === 'electric'), true), eq(new Set(got.map(i => i.id)).size, n), eq([Store.available('electric'), x.ok], [0, false]), eq(Store.available('living'), 26)); });
+T('隨機性：重複抽選並放棄 200 次，每件可抽物品都曾被抽中', () => { fresh('exchange'); const seen = new Set(); for (let i = 0; i < 200; i++) { const r = Store.draw('electric', 'CARD-001'); seen.add(r.item.id); Store.settle(r.draw.id, 'abandoned'); } return eq(seen.size, 12); });
+T('統整品項名稱後，學生端的品項與數量同步更新', () => { fresh(); const ids = Store.s.items.filter(i => i.label === '置物架').map(i => i.id); Store.mergeLabel(ids, '收納盒'); return eq([box().available, Store.stock('living').some(r => r.label === '置物架')], [15, false]); });
+T('不能跨大類統整品項', () => eq(Store.mergeLabel([Store.s.items[0].id, Store.s.items[111].id], '混合').ok, false));
+T('待領取的物品不能更改大類', () => { fresh('exchange'); const r = Store.draw('wear', 'CARD-001'); return eq(Store.editItem(r.item.id, Object.assign({}, r.item, { cat: 'fun' })).ok, false); });
+T('重新載入後資料仍然保留', () => { fresh('exchange'); Store.draw('wear', 'CARD-009'); const a = JSON.stringify(Store.s); Store.load(); return eq(JSON.stringify(Store.s) === a && Store.s.draws.length === 1, true); });
+T('重置後恢復初始資料', () => { Store.seed(); return eq([Store.s.phase, Store.s.items.length, Store.s.draws.length], ['collect', 112, 0]); });
+
+localStorage.removeItem(STORE_KEY);
+const bad = res.filter(r => r[1]).length;
+document.getElementById('sum').textContent = `${res.length} 項測試，通過 ${res.length - bad} 項，失敗 ${bad} 項`;
+document.getElementById('out').innerHTML = res.map(([n, e]) => `<li class="${e ? 'x' : ''}"><b>${e ? '失敗' : '通過'}</b>${n}${e ? '<br>' + e : ''}</li>`).join('');
+</script></body></html>
