@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>扭轉乾坤網站：測試紀錄</title>
+<link rel="stylesheet" href="website/css/tokens.css">
+<style>
+* { box-sizing: border-box; } body { margin: 0; font: 500 16px/1.65 var(--font); color: var(--ink); background: var(--cream); } h1, h2, p { margin: 0; }
+main { max-width: 1040px; margin: auto; padding: 32px 24px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; } h1 { font-size: 28px; } h2 { font-size: 21px; margin-top: 16px; }
+.go { display: flex; flex-wrap: wrap; gap: 8px; } .go a { color: var(--white); background: var(--ink); text-decoration: none; font-weight: 700; border-radius: var(--r-full); padding: 8px 22px; } .go a:focus-visible { outline: 3px solid var(--orange-deep); outline-offset: 2px; } .go a + a { background: var(--orange); color: var(--ink); }
+.t { margin: 0; background: var(--white); border-radius: var(--r-m); padding: 8px 24px; } ul.t { list-style: none; } li { padding: 12px 0; border-bottom: 2px solid var(--line); } li:last-child { border: 0; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; } th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 2px solid var(--line); overflow-wrap: anywhere; } tr:last-child td { border: 0; } .c2 th:first-child { width: 42%; } td:first-child { font-weight: 700; }
+@media (max-width: 640px) {
+  main { padding: 24px 16px 48px; } .t { padding: 4px 16px; } thead { display: none; } table, tbody, tr, td { display: block; } tr { padding: 12px 0; border-bottom: 2px solid var(--line); } tr:last-child { border: 0; } td { padding: 2px 0; border: 0; }
+  .c3 td + td::before { content: attr(data-l) "："; font-weight: 700; }
+}
+</style></head><body><main>
+<h1>測試紀錄</h1>
+<p>測試日期：2026/12/26。自動測試頁可以隨時重新執行邏輯測試，不影響展示資料。</p>
+<p class="go"><a href="compare.html">回到修正前後對照</a><a href="website/tests.html" target="_blank" rel="noopener" aria-label="開啟自動測試頁（另開視窗）">開啟自動測試頁</a></p>
+<h2>自動邏輯測試：23 項全部通過</h2>
+<ul class="t">
+<li><strong>代幣：</strong> 登記後 0 → 1；兌換後 1 → 0；不能重複發幣、重複核銷或超額兌換。</li>
+<li><strong>庫存：</strong> 收納盒 10 → 抽中 9 → 領取維持 9；10 → 抽中 9 → 放棄恢復 10。</li>
+<li><strong>抽選：</strong> 只抽指定大類的可抽取物品；抽完整個大類沒有重複；抽完後提示無庫存。</li>
+<li><strong>領取與放棄：</strong> 同一筆結果只能操作一次；放棄後保留操作紀錄，代幣不變。</li>
+<li><strong>其他：</strong> 階段限制、品項統整、重新載入後保留、重置。</li>
+</ul>
+<h2>畫面流程測試</h2>
+<p>依主流程在介面上實際觸發按鈕與輸入，並核對兩端數字：</p>
+<div class="t"><table class="c2"><thead><tr><th>步驟</th><th>結果</th></tr></thead><tbody>
+<tr><td data-l="步驟">B11400001 登記一件物品</td><td data-l="結果">錢包 0 → 1，收納盒 10 → 11</td></tr>
+<tr><td data-l="步驟">兌換 2 枚（只有 1 枚）</td><td data-l="結果">顯示餘額不足</td></tr>
+<tr><td data-l="步驟">兌換 1 枚</td><td data-l="結果">錢包 1 → 0，新增兌換紀錄</td></tr>
+<tr><td data-l="步驟">抽生活用品</td><td data-l="結果">學生端 27 → 26</td></tr>
+<tr><td data-l="步驟">放棄</td><td data-l="結果">26 → 27，提示放回扭蛋</td></tr>
+<tr><td data-l="步驟">再抽並領取</td><td data-l="結果">27 → 26，領取後維持 26</td></tr>
+<tr><td data-l="步驟">重新整理頁面</td><td data-l="結果">統計數字保留</td></tr>
+<tr><td data-l="步驟">手機寬度 360 px，各頁面、兩個階段</td><td data-l="結果">沒有水平溢出</td></tr>
+<tr><td data-l="步驟">QR Code</td><td data-l="結果">4 組序號以 macOS 內建辨識器讀取，內容全部正確</td></tr>
+<tr><td data-l="步驟">直接開啟檔案（Chrome）</td><td data-l="結果">正常顯示，23 項測試通過</td></tr>
+<tr><td data-l="步驟">收起展示列後重新整理</td><td data-l="結果">維持收起，再點箭頭可展開</td></tr>
+<tr><td data-l="步驟">點展示列的「展示模式」</td><td data-l="結果">從學生端、工作人員端都能回到選擇身分頁</td></tr>
+<tr><td data-l="步驟">手機版展示列的箭頭</td><td data-l="結果">展開、收起都在畫面正中央，不會壓到頁首文字</td></tr>
+<tr><td data-l="步驟">工作人員端手機版漢堡選單</td><td data-l="結果">五個頁面都能切換；點 ✕、灰色區域、目前頁面或按 Esc 都會關閉</td></tr>
+<tr><td data-l="步驟">切換頁面的滑入動畫</td><td data-l="結果">手機與電腦寬度都約每秒 60 格，沒有橫向捲動</td></tr>
+<tr><td data-l="步驟">工作人員端選單的扭蛋堆積動畫</td><td data-l="結果">約每秒 60 格；持續掉落、滑落與補充，換頁不會重播，不會蓋到選項；手機版打開選單才播放</td></tr>
+<tr><td data-l="步驟">公開入口頁的扭蛋動畫</td><td data-l="結果">約每秒 60 格；碰到白色卡片會滑落，扭蛋大小一致，不會遮住文字與按鈕</td></tr>
+<tr><td data-l="步驟">公開入口頁的「開啟網站」「修正前後對照」</td><td data-l="結果">都會另開視窗，入口頁保留</td></tr>
+<tr><td data-l="步驟">修正前後對照頁，三組共 14 個頁面按鈕</td><td data-l="結果">兩個版本同步切換；畫面標示行動裝置版或電腦版（電腦版固定 1200px 寬）</td></tr>
+<tr><td data-l="步驟">修正前後對照頁的「查看測試紀錄」</td><td data-l="結果">開啟測試紀錄頁，可再回到對照頁；手機寬度 390 px 沒有水平溢出</td></tr>
+<tr><td data-l="步驟">選擇 1600 × 1200 的物品照片</td><td data-l="結果">自動縮小並顯示預覽</td></tr>
+</tbody></table></div>
+<h2>修正前後</h2>
+<div class="t"><table class="c3"><thead><tr><th>問題</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
+<tr><td data-l="問題">查詢憑證後又改動序號欄位</td><td data-l="修正前">可能扣到與畫面顯示不同的學生</td><td data-l="修正後">固定使用查詢到的那組憑證</td></tr>
+<tr><td data-l="問題">瀏覽器封鎖本機儲存</td><td data-l="修正前">頁面空白</td><td data-l="修正後">改存在記憶體，仍可操作</td></tr>
+<tr><td data-l="問題">開學交換主視覺</td><td data-l="修正前">轉檔時漏掉手的圖形，並留下空白條</td><td data-l="修正後">依最新海報重新轉出，圖形完整</td></tr>
+<tr><td data-l="問題">海報主視覺底部顏色</td><td data-l="修正前">色彩增值效果沒有套用，底部偏白</td><td data-l="修正後">套用色彩增值，顏色與海報一致</td></tr>
+<tr><td data-l="問題">展示列選取底色</td><td data-l="修正前">加入滑動效果後，圓角變小</td><td data-l="修正後">恢復為最大圓角</td></tr>
+<tr><td data-l="問題">物品管理的物品圖示、「個別物品」選取底色</td><td data-l="修正前">沒有顯示（樣式名稱重複）</td><td data-l="修正後">改用不同名稱，恢復顯示</td></tr>
+<tr><td data-l="問題">庫存頁切換類別</td><td data-l="修正前">整頁重建，頁面高度相差 52 px，捲動後按鈕上下跳動</td><td data-l="修正後">只更新變動處並固定清單高度，按鈕位移 0</td></tr>
+<tr><td data-l="問題">桌面版首頁主視覺</td><td data-l="修正前">海報插畫左側有明顯切邊</td><td data-l="修正後">改為漸層融合</td></tr>
+</tbody></table></div>
+<h2>未測試</h2>
+<p>實體手機與平板、Safari、Firefox、相機掃碼（本原型以模擬掃碼進行）。</p>
+</main></body></html>

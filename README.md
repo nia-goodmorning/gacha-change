@@ -5,6 +5,7 @@
 - `website/`：目前版本的網站
 - `website-v1/`：修正前的第一版
 - `compare.html`：修正前後對照
+- `test-record.html`：測試紀錄
 
 學號、姓名、物品與紀錄皆為模擬資料，資料只存在觀看者自己的瀏覽器。
 字體為源泉圓體（GenSenRounded2 TW），採 SIL Open Font License 1.1。

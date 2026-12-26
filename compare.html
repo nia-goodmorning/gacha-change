@@ -12,9 +12,11 @@ nav { gap: 16px 40px; } nav > div { display: grid; gap: 8px; } nav h2 { font-siz
 .pair h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .tag { background: var(--ink); color: var(--white); font-size: 14px; padding: 2px 12px; border-radius: var(--r-full); }
 .view { height: 760px; overflow: hidden; border: 2px solid var(--line); border-radius: var(--r-m); background: var(--white); } iframe { display: block; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
 .t { overflow-x: auto; background: var(--white); border-radius: var(--r-m); padding: 8px 24px; } table { width: 100%; min-width: 640px; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 2px solid var(--line); } tr:last-child td { border: 0; }
+.go { display: flex; flex-wrap: wrap; gap: 8px; } .go a { color: var(--ink); background: var(--orange); text-decoration: none; font-weight: 700; border-radius: var(--r-full); padding: 8px 22px; } .go a:focus-visible { outline: 3px solid var(--orange-deep); outline-offset: 2px; }
 </style></head><body><main>
 <h1>修正前後對照</h1>
 <p>選擇頁面，兩個版本會一起切換。學生端以行動裝置版呈現，工作人員端有行動裝置版與電腦版。兩版的展示資料各自獨立，學生端請先在兩邊各點一次展示帳號登入。</p>
+<p class="go"><a href="test-record.html">查看測試紀錄</a></p>
 <nav id="pages" aria-label="選擇頁面"></nav>
 <p class="now" id="now" aria-live="polite"></p>
 <div class="pair" id="pair"><section><h2>修正前（第一版）<span class="tag"></span></h2><div class="view"><iframe id="a" title="第一版網站"></iframe></div></section><section><h2>修正後（目前版本）<span class="tag"></span></h2><div class="view"><iframe id="b" title="目前版本網站"></iframe></div></section></div>
