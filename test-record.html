@@ -48,19 +48,68 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; } th, td { 
 <tr><td data-l="步驟">自動測試頁的進度條</td><td data-l="結果">逐項顯示測試名稱與百分比，完成後為 100%；可重新測試；有項目失敗時變成橘色</td></tr>
 <tr><td data-l="步驟">修正前後對照頁，三組共 14 個頁面按鈕</td><td data-l="結果">兩個版本同步切換；畫面標示行動裝置版或電腦版（電腦版固定 1200px 寬）</td></tr>
 <tr><td data-l="步驟">修正前後對照頁的「查看測試紀錄」</td><td data-l="結果">開啟測試紀錄頁，可再回到對照頁；手機寬度 390 px 沒有水平溢出</td></tr>
+<tr><td data-l="步驟">實體手機與平板</td><td data-l="結果">由專題組員實機操作，沒有問題</td></tr>
 <tr><td data-l="步驟">選擇 1600 × 1200 的物品照片</td><td data-l="結果">自動縮小並顯示預覽</td></tr>
 </tbody></table></div>
-<h2>修正前後</h2>
-<div class="t"><table class="c3"><thead><tr><th>問題</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
-<tr><td data-l="問題">查詢憑證後又改動序號欄位</td><td data-l="修正前">可能扣到與畫面顯示不同的學生</td><td data-l="修正後">固定使用查詢到的那組憑證</td></tr>
-<tr><td data-l="問題">瀏覽器封鎖本機儲存</td><td data-l="修正前">頁面空白</td><td data-l="修正後">改存在記憶體，仍可操作</td></tr>
-<tr><td data-l="問題">開學交換主視覺</td><td data-l="修正前">轉檔時漏掉手的圖形，並留下空白條</td><td data-l="修正後">依最新海報重新轉出，圖形完整</td></tr>
-<tr><td data-l="問題">海報主視覺底部顏色</td><td data-l="修正前">色彩增值效果沒有套用，底部偏白</td><td data-l="修正後">套用色彩增值，顏色與海報一致</td></tr>
-<tr><td data-l="問題">展示列選取底色</td><td data-l="修正前">加入滑動效果後，圓角變小</td><td data-l="修正後">恢復為最大圓角</td></tr>
-<tr><td data-l="問題">物品管理的物品圖示、「個別物品」選取底色</td><td data-l="修正前">沒有顯示（樣式名稱重複）</td><td data-l="修正後">改用不同名稱，恢復顯示</td></tr>
-<tr><td data-l="問題">庫存頁切換類別</td><td data-l="修正前">整頁重建，頁面高度相差 52 px，捲動後按鈕上下跳動</td><td data-l="修正後">只更新變動處並固定清單高度，按鈕位移 0</td></tr>
-<tr><td data-l="問題">桌面版首頁主視覺</td><td data-l="修正前">海報插畫左側有明顯切邊</td><td data-l="修正後">改為漸層融合</td></tr>
+<h2>作業需求核對</h2>
+<p>在 Chrome 依需求逐項操作，共 33 項檢查全部符合；10 個頁面在 5 種寬度、2 個階段下（共 100 種組合）都沒有水平溢出。</p>
+<div class="t"><table class="c2"><thead><tr><th>需求</th><th>核對結果</th></tr></thead><tbody>
+<tr><td data-l="需求">學生端五項功能</td><td data-l="核對結果">登入、首頁、代幣錢包、使用紀錄、六大類庫存都可操作</td></tr>
+<tr><td data-l="需求">學生端不公開個別款式</td><td data-l="核對結果">只顯示統一品項名稱與數量，沒有個別照片與編號</td></tr>
+<tr><td data-l="需求">工作人員端六項功能</td><td data-l="核對結果">管理首頁、登記、管理、兌換、抽選、領取都可操作</td></tr>
+<tr><td data-l="需求">代幣連動</td><td data-l="核對結果">登記 0 → 1，兌換 1 → 0，兩端與紀錄同步</td></tr>
+<tr><td data-l="需求">庫存連動</td><td data-l="核對結果">抽中少 1；領取維持；放棄恢復，並提示放回扭蛋機</td></tr>
+<tr><td data-l="需求">重要規則</td><td data-l="核對結果">五條規則列在首頁；出示憑證前必須先看到「不退還代幣」</td></tr>
+<tr><td data-l="需求">錯誤防護</td><td data-l="核對結果">未審核不能登記；不能超額兌換；同一結果只能操作一次</td></tr>
+<tr><td data-l="需求">展示模式</td><td data-l="核對結果">可切換角色與階段、模擬掃碼、輸入序號；重置前會先提示</td></tr>
+<tr><td data-l="需求">資料保留</td><td data-l="核對結果">切換頁面與重新整理後都保留</td></tr>
 </tbody></table></div>
-<h2>未測試</h2>
-<p>實體手機與平板、Safari、Firefox、相機掃碼（本原型以模擬掃碼進行）。</p>
+<h2>修正紀錄：功能與資料</h2>
+<div class="t"><table class="c3"><thead><tr><th>項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
+<tr><td data-l="項目">查詢憑證後又改動序號欄位</td><td data-l="修正前">可能扣到與畫面顯示不同的學生</td><td data-l="修正後">固定使用查詢到的那組憑證</td></tr>
+<tr><td data-l="項目">瀏覽器封鎖本機儲存</td><td data-l="修正前">頁面空白</td><td data-l="修正後">改存在記憶體，仍可操作</td></tr>
+<tr><td data-l="項目">期末出清日期</td><td data-l="修正前">2027/01/06 – 01/09</td><td data-l="修正後">依海報加上星期：2027/01/06（三）– 01/09（六）</td></tr>
+<tr><td data-l="項目">開學交換副標與提醒</td><td data-l="修正前">沿用舊版海報文案</td><td data-l="修正後">依最新海報更新</td></tr>
+<tr><td data-l="項目">展示列</td><td data-l="修正前">固定顯示，佔用畫面</td><td data-l="修正後">可用箭頭收起或展開，重新整理後維持原狀</td></tr>
+<tr><td data-l="項目">展示列的「展示模式」</td><td data-l="修正前">只是標示文字，沒有回到選擇身分頁的按鈕</td><td data-l="修正後">改為按鈕，可回到選擇身分頁</td></tr>
+<tr><td data-l="項目">選擇身分頁的說明</td><td data-l="修正前">只註明為模擬資料</td><td data-l="修正後">加註兩端入口並列是為了展示，正式版會分開連結</td></tr>
+</tbody></table></div>
+<h2>修正紀錄：畫面與排版</h2>
+<div class="t"><table class="c3"><thead><tr><th>項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
+<tr><td data-l="項目">學生端導覽 icon</td><td data-l="修正前">借用扭蛋機、扭蛋與類別圖示</td><td data-l="修正後">改用首頁、代幣、紀錄、庫存專用圖示</td></tr>
+<tr><td data-l="項目">首頁左上方</td><td data-l="修正前">沒有標準字 LOGO</td><td data-l="修正後">補上，與其他頁面一致</td></tr>
+<tr><td data-l="項目">橘色頁首</td><td data-l="修正前">只有學號，會隨頁面滑走</td><td data-l="修正後">加入「您好！（學生姓名）」，固定在上方</td></tr>
+<tr><td data-l="項目">庫存頁切換類別</td><td data-l="修正前">整頁重建，頁面高度相差 52 px，捲動後按鈕上下跳動</td><td data-l="修正後">只更新變動處並固定清單高度，按鈕位移 0</td></tr>
+<tr><td data-l="項目">開學交換主視覺</td><td data-l="修正前">轉檔時漏掉手的圖形，並留下空白條</td><td data-l="修正後">依最新海報重新轉出，圖形完整</td></tr>
+<tr><td data-l="項目">海報主視覺底部顏色</td><td data-l="修正前">色彩增值效果沒有套用，底部偏白</td><td data-l="修正後">套用色彩增值，顏色與海報一致</td></tr>
+<tr><td data-l="項目">桌面版首頁主視覺</td><td data-l="修正前">海報插畫左側有明顯切邊</td><td data-l="修正後">改為漸層融合</td></tr>
+<tr><td data-l="項目">選擇身分頁主視覺</td><td data-l="修正前">圖片佔畫面較多，扭蛋機離左下角有距離</td><td data-l="修正後">高度縮小約三分之一，扭蛋機移到左下角切邊</td></tr>
+<tr><td data-l="項目">展示列外觀</td><td data-l="修正前">選取底色圓角變小，下緣不易辨識</td><td data-l="修正後">恢復為最大圓角，下緣加上淡陰影</td></tr>
+<tr><td data-l="項目">物品管理的物品圖示、「個別物品」選取底色</td><td data-l="修正前">沒有顯示（樣式名稱重複）</td><td data-l="修正後">改用不同名稱，恢復顯示</td></tr>
+<tr><td data-l="項目">手機版展示列收起後的箭頭</td><td data-l="修正前">沒有置中</td><td data-l="修正後">移到畫面正中央</td></tr>
+<tr><td data-l="項目">工作人員端手機版選單</td><td data-l="修正前">選項橫向排列，需要左右滑動</td><td data-l="修正後">改為左側漢堡選單，一次看到全部選項</td></tr>
+<tr><td data-l="項目">漢堡選單圖示</td><td data-l="修正前">位置偏下，沒有置中</td><td data-l="修正後">與 LOGO、STAFF 對齊置中</td></tr>
+</tbody></table></div>
+<h2>修正紀錄：動態效果</h2>
+<div class="t"><table class="c3"><thead><tr><th>項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
+<tr><td data-l="項目">按鈕與狀態切換</td><td data-l="修正前">直接切換</td><td data-l="修正後">微幅回彈，底色滑到新選項</td></tr>
+<tr><td data-l="項目">切換頁面</td><td data-l="修正前">直接切換</td><td data-l="修正後">手機整頁滑入，電腦短距離滑入</td></tr>
+<tr><td data-l="項目">抽選結果</td><td data-l="修正前">直接顯示</td><td data-l="修正後">扭蛋搖晃、打開，再出現物品</td></tr>
+<tr><td data-l="項目">代幣餘額</td><td data-l="修正前">直接換數字</td><td data-l="修正後">數字滾動，並顯示增減數量</td></tr>
+<tr><td data-l="項目">登記、兌換、領取完成</td><td data-l="修正前">只有文字</td><td data-l="修正後">加上打勾動畫</td></tr>
+<tr><td data-l="項目">對話框</td><td data-l="修正前">直接出現</td><td data-l="修正後">由下方彈出</td></tr>
+<tr><td data-l="項目">首頁扭蛋</td><td data-l="修正前">靜止</td><td data-l="修正後">緩慢漂浮</td></tr>
+<tr><td data-l="項目">選擇身分頁的扭蛋</td><td data-l="修正前">固定底紋，數量多</td><td data-l="修正後">數量減少，慢慢旋轉掉落</td></tr>
+<tr><td data-l="項目">工作人員端選單底部</td><td data-l="修正前">固定的扭蛋底紋</td><td data-l="修正後">扭蛋持續掉落、滑落並自然堆積，大小一致，不影響選單</td></tr>
+</tbody></table></div>
+<h2>修正紀錄：公開網頁與設計檔</h2>
+<div class="t"><table class="c3"><thead><tr><th>項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
+<tr><td data-l="項目">公開入口頁的背景</td><td data-l="修正前">整齊排列的扭蛋圖樣</td><td data-l="修正後">扭蛋持續掉落，碰到卡片會滑落，在底部堆積</td></tr>
+<tr><td data-l="項目">公開入口頁的連結</td><td data-l="修正前">只有網站與修正前後對照，會取代原本的頁面</td><td data-l="修正後">整理成六個連結，都另開視窗</td></tr>
+<tr><td data-l="項目">修正前後對照頁</td><td data-l="修正前">沒有標示裝置</td><td data-l="修正後">分成行動裝置版與電腦版，並加上「查看測試紀錄」</td></tr>
+<tr><td data-l="項目">測試紀錄</td><td data-l="修正前">只有文件檔，無法線上查看</td><td data-l="修正後">製作成網頁</td></tr>
+<tr><td data-l="項目">自動測試頁</td><td data-l="修正前">只顯示最後結果</td><td data-l="修正後">加上進度條、目前項目與「重新測試」</td></tr>
+<tr><td data-l="項目">同時開啟兩個自動測試頁</td><td data-l="修正前">共用同一份測試資料，可能互相影響</td><td data-l="修正後">各自使用獨立的測試資料</td></tr>
+<tr><td data-l="項目">Figma 設計檔</td><td data-l="修正前">缺少手機版選單、公開入口頁與部分新功能</td><td data-l="修正後">畫面、元件、動態說明與原型連結全部補齊</td></tr>
+<tr><td data-l="項目">Figma 手機版選擇身分頁的「重置」</td><td data-l="修正前">連到其他頁面的對話框，無法開啟</td><td data-l="修正後">改為同一頁的對話框</td></tr>
 </main></body></html>

@@ -2,7 +2,9 @@
 
 學期末宿舍二手交換日的活動網站原型（期末專題）。
 
+- `index.html`：公開入口頁，整理所有連結
 - `website/`：目前版本的網站
+- `website/tests.html`：自動測試頁，開啟後自動執行 23 項測試
 - `website-v1/`：修正前的第一版
 - `compare.html`：修正前後對照
 - `test-record.html`：測試紀錄
