@@ -90,7 +90,7 @@ const Staff = {
     if (d) {
       const i = Store.s.items.find(x => x.id === d.item);
       return `<div class="stack-l"><div class="row between"><h1>抽選結果</h1><span class="muted">抽選卡 ${esc(d.card)}</span></div>
-        ${d.status === 'claimed' ? `<section class="done ok" role="status">${tick(d.id)}<div><h2>已領取</h2><p>物品已移出抽選池，請將 ${esc(i.id)} 交給學生。</p></div></section>` : d.status === 'abandoned' ? `<section class="done back" role="status"><h2>請將扭蛋放回扭蛋機</h2><p>學生已放棄，${esc(i.id)} 重新加入抽選池。代幣不退還。</p></section>` : ''}
+        ${d.status === 'claimed' ? `<section class="done ok" role="status">${tick(d.id)}<div><h2>已領取</h2><p>物品已移出抽選池，請將 ${esc(i.id)} 交給學生。</p></div></section>` : d.status === 'abandoned' ? `<section class="done back" role="status"><h2>請將扭蛋放回該類別的扭蛋機</h2><p>學生已放棄，${esc(i.id)} 重新加入抽選池。代幣不退還。</p></section>` : ''}
         <section class="card result">${photo(i)}<div class="stack"><h2 style="font-size:26px">${esc(i.name)}</h2><dl><dt>物品編號</dt><dd>${esc(i.id)}</dd><dt>物品類別</dt><dd>${Store.catName(i.cat)}</dd><dt>物品狀況</dt><dd>${esc(i.cond)}</dd><dt>物品備註</dt><dd>${esc(i.note) || '無'}</dd></dl></div></section>
         ${d.status === 'pending' ? `<div class="decide"><button class="btn" data-act="settle" data-v="claimed">領取</button><button class="btn line" data-act="settle" data-v="abandoned">放棄</button></div><p class="muted">物品已暫時保留，其他人不會抽到。選擇放棄不退還代幣。</p>` : `<div class="row"><button class="btn" data-act="drnew">下一位</button></div>`}</div>`;
     }

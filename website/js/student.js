@@ -35,7 +35,7 @@ const Student = {
         <li><div><h3>期末帶物品來</h3><p class="small muted">工作人員審核、登記你的學號與物品。</p></div></li>
         <li><div><h3>取得數位代幣</h3><p class="small muted">每件合格物品 1 枚，可在「代幣」查看。</p></div></li>
         <li><div><h3>開學兌換實體代幣</h3><p class="small muted">出示兌換憑證，1 枚換 1 枚。</p></div></li>
-        <li><div><h3>選類別、轉扭蛋</h3><p class="small muted">先看庫存選好大類，再操作現場的大型扭蛋機。</p></div></li>
+        <li><div><h3>選類別、轉扭蛋</h3><p class="small muted">先看庫存選好大類，再到該類別的扭蛋機操作。</p></div></li>
         <li><div><h3>交出抽選卡，看結果</h3><p class="small muted">系統從該類別隨機分配一件，現場決定領取或放棄。</p></div></li></ol></section>
       <section class="card stack"><h2>活動規則</h2><ul class="dots">
         <li>每件合格物品可取得一枚數位代幣。</li><li>一枚數位代幣可兌換一枚實體代幣。</li><li>一枚實體代幣可進行一次扭蛋抽選。</li>
