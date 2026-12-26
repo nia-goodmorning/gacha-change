@@ -8,7 +8,7 @@ const Motion = (function () {
   function same(a, b) { return a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.nodeType !== 1 || (a.dataset.key === b.dataset.key && a.getAttribute('type') === b.getAttribute('type'))); }
   function sync(a, b) {
     if (a.nodeType !== 1) { if (a.data !== b.data) a.data = b.data; return; }
-    if (a.classList.contains('thumb')) return;
+    if (a.classList.contains('thumb') || a.classList.contains('t-pile')) return;
     for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) {
       if ((name === 'aria-pressed' && value === 'true') || name === 'aria-current') hot.push(a);
       a.setAttribute(name, value);
@@ -61,8 +61,69 @@ const Motion = (function () {
     thumbs();
     hot.forEach(el => bounce(el.closest('.s-nav') ? el.querySelector('img') : el)); hot = [];
     if (entered) { slide(entered.el, !viaNav && order.indexOf(entered.el.dataset.key) < order.indexOf(entered.from) ? -1 : 1, viaNav); entered = null; }
-    tokens();
+    tokens(); pile();
   }
+
+  /* 工作人員端選單底部：扭蛋不斷掉落，互相碰撞、沿著堆積面滑落；堆滿後底部的扭蛋會漏出去，上方再補進新的。手機版在選單打開時播放 */
+  const desk = matchMedia('(min-width: 960px)'); let piled = null;
+  function pile() {
+    const box = document.querySelector('.t-pile'), show = box && (desk.matches || box.parentNode.classList.contains('on'));
+    if (piled && (!show || piled !== box)) { piled.replaceChildren(); piled = null; }
+    if (!show || piled) return;
+    piled = box;
+    const R = 17, DT = 1 / 120, G = 520, MAX = 300, eggs = []; // 秒、重力、最快落下速度（px/秒）
+    let W = box.clientWidth, H = box.clientHeight, wait = 0, full = false;
+    const room = () => Math.round(W * Math.min(H * .5, 118) * .8 / 1080); // 堆積高度約為此區的一半，上方保持空白
+    /* 扭蛋大小都相同，只有彼此的間距 r 略有不同，堆起來才不會太整齊 */
+    function drop() {
+      const r = R * (1 + Math.random() * .2), el = document.createElement('i');
+      el.style.width = el.style.height = R * 2 + 'px'; el.innerHTML = EGG_SVG; box.append(el);
+      eggs.push({ el, r, x: r + Math.random() * (W - 2 * r), y: -r, vx: (Math.random() - .5) * 90, vy: 40, a: Math.random() * 6.3, w: (Math.random() - .5) * 5, hit: false, out: false });
+    }
+    function step() {
+      if ((wait -= DT) <= 0) {
+        const inside = eggs.filter(e => !e.out);
+        if (inside.length >= room()) { full = true; const low = inside.filter(e => e.hit && e.y > H - e.r * 1.6); if (low.length) low[Math.floor(Math.random() * low.length)].out = true; }
+        drop(); wait = full ? 1 + Math.random() * .7 : .35 + Math.random() * .4;
+      }
+      for (const e of eggs) { e.px = e.x; e.py = e.y; e.was = e.hit; e.hit = false; e.fall = e.vy; e.vy = Math.min(e.vy + G * DT, MAX); e.x += e.vx * DT; e.y += e.vy * DT; }
+      for (let k = 0; k < 6; k++) {
+        for (let i = 0; i < eggs.length; i++) {
+          const a = eggs[i]; if (a.out) continue;
+          for (let j = i + 1; j < eggs.length; j++) {
+            const b = eggs[j]; if (b.out) continue;
+            const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r, d2 = dx * dx + dy * dy;
+            if (d2 >= min * min || !d2) continue;
+            const d = Math.sqrt(d2), p = (min - d) / d / 2; a.x -= dx * p; a.y -= dy * p; b.x += dx * p; b.y += dy * p; a.hit = b.hit = true;
+          }
+          if (a.x < a.r) a.x = a.r; else if (a.x > W - a.r) a.x = W - a.r;
+          if (a.y > H - R) { a.y = H - R; a.hit = true; }
+        }
+      }
+      for (const e of eggs) {
+        e.vx = (e.x - e.px) / DT; e.vy = (e.y - e.py) / DT;
+        if (e.hit) {
+          if (!e.was && e.fall > 110) e.vy = -.24 * e.fall; // 落地輕彈
+          e.vx *= .994; if (Math.hypot(e.vx, e.vy) < 3) { e.x = e.px; e.y = e.py; e.vx = e.vy = 0; }
+          e.w += (e.vx / e.r - e.w) * .12; // 滾動
+        }
+        e.a += e.w * DT;
+      }
+      for (let i = eggs.length; i--;) if (eggs[i].y > H + 24) { eggs[i].el.remove(); eggs.splice(i, 1); }
+    }
+    const draw = () => { for (const e of eggs) e.el.style.transform = `translate(${(e.x - R).toFixed(2)}px, ${(e.y - R).toFixed(2)}px) rotate(${e.a.toFixed(3)}rad)`; };
+    if (calm.matches) { while (eggs.length < room()) step(); wait = 1e9; for (let n = 0; n < 480; n++) step(); draw(); return; } // 減少動態效果：直接顯示堆好的樣子
+    let last = performance.now(), left = 0;
+    requestAnimationFrame(function tick(now) {
+      if (piled !== box || !box.isConnected) return;
+      W = box.clientWidth; H = box.clientHeight;
+      left += Math.min(Math.max(now - last, 0) / 1000, .05); last = now;
+      while (left >= DT) { step(); left -= DT; }
+      draw(); requestAnimationFrame(tick);
+    });
+  }
+  desk.addEventListener('change', pile);
+  addEventListener('resize', () => { if (calm.matches && piled) { piled.replaceChildren(); piled = null; pile(); } });
 
   /* 代幣數字滾動：和這個學號上次看到的餘額比較，有增減才播放 */
   let seen = {};
@@ -100,5 +161,6 @@ const Motion = (function () {
   const demo = document.querySelector('#demo');
   new ResizeObserver(() => { document.documentElement.style.setProperty('--bar', demo.offsetHeight + 'px'); thumbs(true); }).observe(demo);
   if (document.fonts) document.fonts.ready.then(() => thumbs(true));
+  addEventListener('load', () => thumbs(true)); // LOGO 載入後選單高度才固定
   return { patch, play, bounce, remember, reveal };
 })();
