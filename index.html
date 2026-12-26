@@ -4,12 +4,9 @@
 <link rel="stylesheet" href="website/css/tokens.css">
 <style>
 * { box-sizing: border-box; } body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; font: 500 16px/1.65 var(--font); color: var(--ink); background: var(--orange); }
-/* 扭蛋背景：慢慢旋轉掉落，範圍為畫面上方 2/3 */
-#eggs { position: fixed; inset: 0 0 auto; height: 66.667vh; overflow: hidden; z-index: -1; pointer-events: none; }
-#eggs i { position: absolute; top: 0; left: var(--x); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2); animation: fall var(--t) var(--d) linear infinite; } #eggs svg { display: block; width: 100%; height: 100%; animation: spin var(--r) linear infinite; }
-@keyframes fall { from { transform: translateY(-60px); opacity: 1; } 78% { opacity: 1; } to { transform: translateY(calc(var(--e) - var(--s))); opacity: 0; } }
-@keyframes spin { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + var(--turn))); } }
-@media (prefers-reduced-motion: reduce) { #eggs i { animation-play-state: paused; } #eggs svg { animation-play-state: paused; } }
+/* 扭蛋背景：掉落、碰到白色卡片滑落，在畫面底部堆積 */
+#eggs { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+#eggs i { position: absolute; left: 0; top: 0; width: 40px; height: 40px; will-change: transform; } #eggs svg { display: block; width: 100%; height: 100%; }
 main { background: var(--white); border-radius: var(--r-l); padding: 40px 28px; width: min(480px, 100%); display: grid; gap: 16px; text-align: center; justify-items: center; } img { width: min(280px, 80%); } h1 { font-size: 21px; margin: 8px 0; }
 a { width: 100%; padding: 14px 24px; border-radius: var(--r-full); font-weight: 700; color: inherit; text-decoration: none; background: var(--orange); } a + a { background: var(--green); } a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } p { margin: 0; font-size: 14px; }
 </style></head><body><div id="eggs" aria-hidden="true"></div><main>
@@ -19,17 +16,64 @@ a { width: 100%; padding: 14px 24px; border-radius: var(--r-full); font-weight: 
 <a href="compare.html">修正前後對照</a>
 <p>期末專題展示原型，學號、姓名與物品皆為模擬資料。</p>
 </main><script>
-/* 每顆扭蛋掉到不同高度後淡出，所以上方較密、下方較疏 */
 const EGG = '<svg viewBox="137.6 1694.3 40.1 40.1"><path fill="#fffabe" d="M139.57,1712.53c3.87,5.87,10.52,9.76,18.07,9.76s14.2-3.88,18.07-9.76c-.91-9.17-8.65-16.34-18.07-16.34s-17.15,7.16-18.07,16.34Z"/><path fill="#fff216" d="M175.74,1715.77c-4.33,5.18-10.84,8.47-18.1,8.47s-13.77-3.3-18.1-8.47c.73,9.36,8.55,16.74,18.1,16.74s17.37-7.37,18.1-16.74Z"/></svg>';
-const box = document.querySelector('#eggs'), SPEED = 3.2; // 每秒掉落畫面高度的 3.2%
-let count = 0;
-function eggs() {
-  const n = Math.max(12, Math.min(30, Math.round(innerWidth / 60))); if (n === count) return; count = n; // 數量依螢幕寬度調整
-  const mix = (i, k) => (i * k + .37) % 1; // 平均散開，不會擠在一起
-  box.innerHTML = Array.from({ length: n }, (_, i) => {
-    const end = 40 + 26.6 * mix(i, .618), time = (end + 7) / SPEED, turn = 14 + 12 * mix(i, .4142);
-    return `<i style="--x:${((i + .2 + .6 * mix(i, .3247)) / n * 100).toFixed(1)}%;--s:${(38 + 14 * mix(i, .5698)).toFixed(0)}px;--e:${end.toFixed(1)}vh;--t:${time.toFixed(1)}s;--d:${(-time * mix(i, .7549)).toFixed(1)}s;--r:${turn.toFixed(1)}s;--a:${(360 * mix(i, .2361)).toFixed(0)}deg;--turn:${i % 2 ? '-' : ''}360deg">${EGG}</i>`;
-  }).join('');
+/* 扭蛋大小都是 40px；彼此的間距 r 略有不同，堆起來才不會太整齊 */
+const box = document.querySelector('#eggs'), card = document.querySelector('main'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const R = 20, DT = 1 / 120, G = 300, MAX = 190, ROUND = 28; // 半徑、秒、重力、最快落下速度、卡片圓角
+let W, H, C, side, eggs = [], wait = 0, spot = Math.random(), turn = 0;
+const measure = () => { W = box.clientWidth; H = box.clientHeight; C = card.getBoundingClientRect(); side = Math.max(0, R * 2.5 - C.left); }; // 手機兩側太窄時，扭蛋可從畫面邊緣外滑下
+const room = () => Math.max(12, Math.min(72, Math.round(W / (R * 2.2) * 1.9))); // 數量依螢幕寬度調整
+function drop() {
+  if (--turn < 0) { spot = (spot + .25 + Math.random() * .5) % 1; turn = 3 + Math.random() * 5; } // 連續幾顆落在相近的位置，堆出高低不一的小丘
+  const near = Math.random() < .7 ? spot + (Math.random() - .5) * 160 / W : Math.random();
+  const el = document.createElement('i'); el.innerHTML = EGG; box.append(el);
+  eggs.push({ el, r: R * (1 + Math.random() * .2), x: R + Math.max(0, Math.min(1, near)) * (W - 2 * R), y: -R * 1.5, vx: (Math.random() - .5) * 70, vy: 40, a: Math.random() * 6.3, w: (Math.random() - .5) * 3, hit: false, out: false });
 }
-eggs(); addEventListener('resize', eggs);
+function step() {
+  if ((wait -= DT) <= 0) {
+    const inside = eggs.filter(e => !e.out);
+    if (inside.length >= room()) { const low = inside.filter(e => e.hit && e.y > H - e.r * 1.6); if (low.length) low[Math.floor(Math.random() * low.length)].out = true; } // 底部漏出一顆，上面的跟著滑落
+    if (inside.length < room() + 6) drop();
+    wait = (.5 + Math.random() * .7) * Math.min(1.6, 1000 / W);
+  }
+  for (const e of eggs) { e.px = e.x; e.py = e.y; e.was = e.hit; e.hit = false; e.fall = e.vy; e.vy = Math.min(e.vy + G * DT, MAX); e.x += e.vx * DT; e.y += e.vy * DT; }
+  for (let k = 0; k < 5; k++) for (let i = 0; i < eggs.length; i++) {
+    const a = eggs[i]; if (a.out) continue;
+    for (let j = i + 1; j < eggs.length; j++) {
+      const b = eggs[j], dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r; if (b.out || dx > min || dx < -min || dy > min || dy < -min) continue;
+      const d = Math.hypot(dx, dy); if (d >= min || !d) continue;
+      const p = (min - d) / d / 2; a.x -= dx * p; a.y -= dy * p; b.x += dx * p; b.y += dy * p; a.hit = b.hit = true;
+    }
+    /* 白色卡片：圓角矩形，落在上緣的扭蛋往兩側滑下 */
+    const cx = Math.max(C.left + ROUND, Math.min(a.x, C.right - ROUND)), cy = Math.max(C.top + ROUND, Math.min(a.y, C.bottom - ROUND)), dx = a.x - cx, dy = a.y - cy, d = Math.hypot(dx, dy), min = R + ROUND;
+    if (d < min) { a.hit = true; if (d) { a.x = cx + dx / d * min; a.y = cy + dy / d * min; } else a.y = C.top - R; if (!k && a.y < C.top) a.x += (a.x < (C.left + C.right) / 2 ? -1 : 1) * 60 * DT * DT; }
+    const pad = side * Math.max(0, Math.min(1, (H - R - a.y) / Math.max(60, H - R - C.bottom))), lo = R - pad, hi = W - R + pad; // 卡片以下逐漸收窄，讓扭蛋滑進底部
+    if (a.x < lo) a.x = lo + Math.random() * .2; else if (a.x > hi) a.x = hi - Math.random() * .2;
+    if (a.y > H - R) { a.y = H - R; a.hit = true; }
+  }
+  for (const e of eggs) {
+    e.vx = (e.x - e.px) / DT; e.vy = (e.y - e.py) / DT;
+    if (e.hit) {
+      if (!e.was && e.fall > 90) e.vy = -.25 * e.fall; // 輕彈
+      e.vx *= e.y > H - R - 1 ? .93 : e.y > C.bottom ? .985 : .997; if (Math.hypot(e.vx, e.vy) < (e.y < C.top ? .2 : 3)) { e.x = e.px; e.y = e.py; e.vx = e.vy = 0; }
+      e.w += (e.vx / R - e.w) * .12; // 滾動
+    }
+    e.a += e.w * DT;
+  }
+  for (let i = eggs.length; i--;) if (eggs[i].y > H + R * 1.5) { eggs[i].el.remove(); eggs.splice(i, 1); }
+}
+const draw = () => { for (const e of eggs) e.el.style.transform = `translate(${(e.x - R).toFixed(2)}px, ${(e.y - R).toFixed(2)}px) rotate(${e.a.toFixed(3)}rad)`; };
+measure();
+if (calm.matches) { // 減少動態效果：靜止的堆積畫面，視窗縮放時重新排好
+  const still = () => { measure(); box.replaceChildren(); eggs = []; wait = 0; while (eggs.filter(e => !e.out).length < room()) step(); wait = 1e9; for (let n = 0; n < 120 * 12; n++) step(); draw(); };
+  still(); addEventListener('resize', still);
+} else {
+  for (let n = 0; n < 120 * 9; n++) step(); // 開啟時已有一些扭蛋在畫面上
+  let last = performance.now(), left = 0;
+  requestAnimationFrame(function tick(now) {
+    measure(); left += Math.min(Math.max(now - last, 0) / 1000, .05); last = now;
+    while (left >= DT) { step(); left -= DT; }
+    draw(); requestAnimationFrame(tick);
+  });
+}
 </script></body></html>
