@@ -9,6 +9,7 @@
 - `js/posters.js`：兩張海報的主視覺，扭蛋可漂浮。海報改版時由 `海報1.svg`（期末出清）、`海報2.svg`（開學交換）重新轉出。
 - 系統開啟「減少動態效果」時，所有動畫會自動關閉。
 - `css/tokens.css`：品牌色彩與字體。`css/style.css`：版面與元件。
+- 選擇身分頁的插圖為 `assets/gate-left.svg`、`gate-right.svg`、`gate-machine.svg`（扭蛋機），掉落的扭蛋由 `js/app.js` 產生。
 - `assets/`：取自品牌 CIS 與海報原始檔的向量素材。
 - `tests.html`：核心邏輯測試。
 
