@@ -52,15 +52,16 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; } th, td { 
 <tr><td data-l="步驟">選擇 1600 × 1200 的物品照片</td><td data-l="結果">自動縮小並顯示預覽</td></tr>
 </tbody></table></div>
 <h2>作業需求核對</h2>
-<p>在 Chrome 依需求逐項操作，共 33 項檢查全部符合；10 個頁面在 5 種寬度、2 個階段下（共 100 種組合）都沒有水平溢出。</p>
+<p>在 Chrome 依需求逐項操作，共 49 項檢查全部符合；10 個頁面在 5 種寬度、2 個階段下（共 100 種組合）都沒有水平溢出。</p>
 <div class="t"><table class="c2"><thead><tr><th>需求</th><th>核對結果</th></tr></thead><tbody>
 <tr><td data-l="需求">學生端五項功能</td><td data-l="核對結果">登入、首頁、代幣錢包、使用紀錄、六大類庫存都可操作</td></tr>
 <tr><td data-l="需求">學生端不公開個別款式</td><td data-l="核對結果">只顯示統一品項名稱與數量，沒有個別照片與編號</td></tr>
 <tr><td data-l="需求">工作人員端六項功能</td><td data-l="核對結果">管理首頁、登記、管理、兌換、抽選、領取都可操作</td></tr>
+<tr><td data-l="需求">物品管理</td><td data-l="核對結果">可依關鍵字、大類、品項、領取狀態查找；修改與統整品項後，學生端同步更新</td></tr>
 <tr><td data-l="需求">代幣連動</td><td data-l="核對結果">登記 0 → 1，兌換 1 → 0，兩端與紀錄同步</td></tr>
 <tr><td data-l="需求">庫存連動</td><td data-l="核對結果">抽中少 1；領取維持；放棄恢復，並提示放回扭蛋機</td></tr>
 <tr><td data-l="需求">重要規則</td><td data-l="核對結果">五條規則與剩餘物品捐贈說明都列在首頁；出示憑證前必須先看到「不退還代幣」</td></tr>
-<tr><td data-l="需求">錯誤防護</td><td data-l="核對結果">未審核不能登記；不能超額兌換；同一結果只能操作一次</td></tr>
+<tr><td data-l="需求">錯誤防護</td><td data-l="核對結果">未審核不能登記；不能超額兌換；用過的憑證與抽選卡會被拒絕；沒有庫存的大類不能選；同一結果只能操作一次</td></tr>
 <tr><td data-l="需求">展示模式</td><td data-l="核對結果">可切換角色與階段、模擬掃碼、輸入序號；重置前會先提示</td></tr>
 <tr><td data-l="需求">資料保留</td><td data-l="核對結果">切換頁面與重新整理後都保留</td></tr>
 </tbody></table></div>
@@ -68,7 +69,8 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; } th, td { 
 <div class="t"><table class="c3"><thead><tr><th>項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
 <tr><td data-l="項目">查詢憑證後又改動序號欄位</td><td data-l="修正前">可能扣到與畫面顯示不同的學生</td><td data-l="修正後">固定使用查詢到的那組憑證</td></tr>
 <tr><td data-l="項目">瀏覽器封鎖本機儲存</td><td data-l="修正前">頁面空白</td><td data-l="修正後">改存在記憶體，仍可操作</td></tr>
-<tr><td data-l="項目">期末出清日期</td><td data-l="修正前">2027/01/06 – 01/09</td><td data-l="修正後">依海報加上星期：2027/01/06（三）– 01/09（六）</td></tr>
+<tr><td data-l="項目">期末階段名稱</td><td data-l="修正前">網站與海報寫「期末出清」，交接手冊寫「期末募集」</td><td data-l="修正後">網站、文件、Figma 與海報統一為「期末募集」</td></tr>
+<tr><td data-l="項目">期末募集日期</td><td data-l="修正前">2027/01/06 – 01/09</td><td data-l="修正後">依海報加上星期：2027/01/06（三）– 01/09（六）</td></tr>
 <tr><td data-l="項目">開學交換副標與提醒</td><td data-l="修正前">沿用舊版海報文案</td><td data-l="修正後">依最新海報更新</td></tr>
 <tr><td data-l="項目">首頁活動規則</td><td data-l="修正前">沒有說明活動後剩餘物品的處理方式</td><td data-l="修正後">加入「活動後剩餘的可用物品，將統一捐贈給願意接收的單位」</td></tr>
 <tr><td data-l="項目">展示列</td><td data-l="修正前">固定顯示，佔用畫面</td><td data-l="修正後">可用箭頭收起或展開，重新整理後維持原狀</td></tr>
@@ -112,6 +114,7 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; } th, td { 
 <tr><td data-l="項目">自動測試頁</td><td data-l="修正前">只顯示最後結果</td><td data-l="修正後">加上進度條、目前項目與「重新測試」</td></tr>
 <tr><td data-l="項目">同時開啟兩個自動測試頁</td><td data-l="修正前">共用同一份測試資料，可能互相影響</td><td data-l="修正後">各自使用獨立的測試資料</td></tr>
 <tr><td data-l="項目">交接手冊的期末募集時間</td><td data-l="修正前">1/06–1/08 為 17:00–20:00，1/09 為 09:00–12:00</td><td data-l="修正後">依海報改為 1/06–1/09，每天 18:00–20:00</td></tr>
+<tr><td data-l="項目">交接手冊的開學階段名稱</td><td data-l="修正前">開學大型扭蛋活動</td><td data-l="修正後">開學交換（大型扭蛋活動），與海報、網站一致</td></tr>
 <tr><td data-l="項目">Figma 設計檔</td><td data-l="修正前">缺少手機版選單、公開入口頁與部分新功能</td><td data-l="修正後">畫面、元件、動態說明與原型連結全部補齊</td></tr>
 <tr><td data-l="項目">Figma 手機版選擇身分頁的「重置」</td><td data-l="修正前">連到其他頁面的對話框，無法開啟</td><td data-l="修正後">改為同一頁的對話框</td></tr>
 </main></body></html>
