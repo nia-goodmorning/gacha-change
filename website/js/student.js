@@ -46,7 +46,7 @@ const Student = {
   wallet(s) {
     const open = Store.s.phase === 'exchange', ack = Store.s.ack[s.id];
     let t;
-    if (!s.tokens) t = `<h2>目前沒有可兌換的代幣</h2><p class="muted">${s.log.length ? '你的代幣都已兌換完畢。' : '期末出清時提供合格物品，就能取得代幣。'}</p>`;
+    if (!s.tokens) t = `<h2>目前沒有可兌換的代幣</h2><p class="muted">${s.log.length ? '你的代幣都已兌換完畢。' : '期末募集時提供合格物品，就能取得代幣。'}</p>`;
     else if (!open) t = `<h2>兌換憑證尚未開放</h2><p class="muted">開學交換當天（${EVENT.phases.exchange.date} ${EVENT.phases.exchange.time}）會在這裡顯示 QR Code。</p>`;
     else if (!ack) t = `<h2>出示憑證前，請先確認</h2>${ruleBanner}<button class="btn wide" data-act="ack">我知道了，出示憑證</button>`;
     else t = `<h2>代幣兌換憑證</h2>${qrSvg(s.voucher)}<div class="code">${s.voucher}</div><p class="muted small">請向工作人員出示。每組憑證限用一次，兌換後若還有餘額會產生新的憑證。</p>`;
