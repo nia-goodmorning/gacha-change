@@ -8,9 +8,11 @@ const $ = s => document.querySelector(s), modal = $('#modal');
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 const route = () => location.hash.replace(/^#\//, '').split('/');
 let demoOff = false; try { demoOff = localStorage.getItem('gacha-demo-off') === '1'; } catch (e) {} // 展示列是否收起，重新整理後保留
+let navOpen = false; // 工作人員端手機版的漢堡選單
+function setNav(on) { if (navOpen === on) return; navOpen = on; render(); const el = $(on ? '.t-nav [aria-current]' : '.t-head .ham'); if (el) el.focus({ preventScroll: true }); }
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 
-function render() {
+function render(viaNav) {
   Store.load();
   if (F.rd && !Store.s.students[F.rd]) F.rd = null;
   const [role, page] = route(), S = Store.s;
@@ -18,8 +20,8 @@ function render() {
   const seg = (a, v, n, on) => `<button data-act="${a}" data-v="${v}" aria-pressed="${on}">${n}</button>`;
   Motion.patch($('#demo'), `<div class="demo-in ${demoOff ? 'off' : ''}" ${demoOff ? 'inert' : ''}><div class="demo-row"><b>展示模式</b><div class="seg" role="group" aria-label="切換角色"><i class="thumb" aria-hidden="true"></i>${seg('role', 's', '學生端', role === 's')}${seg('role', 't', '工作人員端', role === 't')}</div><div class="seg" role="group" aria-label="切換活動階段"><i class="thumb" aria-hidden="true"></i>${seg('phase', 'collect', '期末出清', S.phase === 'collect')}${seg('phase', 'exchange', '開學交換', S.phase === 'exchange')}</div><button class="link" data-act="askReset">重置<span>資料</span></button></div></div><button class="demo-tab" data-act="demo" aria-expanded="${!demoOff}" aria-label="${demoOff ? '顯示' : '隱藏'}展示列"><span>${demoOff ? '' : '隱藏'}</span><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2.5 7.5 8 2.5l5.5 5"/></svg></button>`);
   Motion.patch($('#app'), role === 's' ? Student.render(page || 'home') : role === 't' ? Staff.render(page || 'dashboard') : `<main class="gate" data-key="gate"><div class="gate-art"><img src="assets/logo-white.svg" alt="扭轉乾坤 GACHA CHANGE"></div><div class="gate-go"><div><h1>學期末宿舍二手交換日</h1><p>${EVENT.slogan}</p></div><div class="row"><a class="btn" href="#/s/home">我是學生</a><a class="btn green" href="#/t/dashboard">我是工作人員</a></div><p class="small muted">展示原型，學號與物品皆為模擬資料</p></div></main>`);
-  const cur = document.querySelector('.t-nav [aria-current]'); if (cur) cur.parentNode.scrollLeft = cur.offsetLeft - 120;
-  Motion.play();
+  $('#demo').inert = navOpen; document.body.classList.toggle('nav-open', navOpen);
+  Motion.play(viaNav);
   if (key) { const el = document.querySelector(`#app [data-f="${key}"]${act.type === 'radio' ? `[value="${act.value}"]` : ''}`); if (el && el !== document.activeElement) { el.focus({ preventScroll: true }); if (pos != null) try { el.setSelectionRange(pos, pos); } catch (e) {} } }
 }
 const setErr = (k, r) => { F.err = r && !r.ok ? { [k]: r.msg } : {}; };
@@ -39,6 +41,7 @@ const Submit = {
 /* 按鈕 */
 const Act = {
   demo() { demoOff = !demoOff; try { localStorage.setItem('gacha-demo-off', demoOff ? '1' : ''); } catch (e) {} render(); },
+  nav() { setNav(!navOpen); },
   role(v) { go(v === 's' ? '#/s/home' : '#/t/dashboard'); },
   phase(v) { Store.setPhase(v); F.err = {}; F.regDone = F.rdDone = F.rd = null; render(); toast(`已切換到${EVENT.phases[v].name}階段`); },
   askReset() { open(`<div class="stack"><h2>要重置展示資料嗎？</h2><p>所有登記、兌換、抽選與領取紀錄都會清除，恢復成預設的模擬資料。這個動作無法復原。</p><div class="row"><button class="btn line" data-act="close" autofocus>先不要</button><button class="btn" data-act="reset">重置資料</button></div></div>`); },
@@ -64,6 +67,9 @@ const Act = {
 };
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) Act[b.dataset.act](b.dataset.v); });
+document.addEventListener('click', e => { if (e.target.closest('.t-nav a[aria-current]')) setNav(false); }); // 點目前所在的頁面：只關閉選單
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && navOpen) setNav(false); });
+matchMedia('(min-width: 960px)').addEventListener('change', e => { if (e.matches) setNav(false); });
 document.addEventListener('submit', e => { const f = e.target.dataset.submit; if (f) { e.preventDefault(); Submit[f](); } });
 document.addEventListener('input', e => {
   const el = e.target, k = el.dataset.f; if (!k) return;
@@ -84,7 +90,7 @@ document.addEventListener('change', e => {
   img.src = url;
 });
 modal.addEventListener('close', () => { F.ed = null; });
-addEventListener('hashchange', () => { F.err = {}; F.regDone = null; if (route()[1] !== 'draw') { const d = Store.s.draws.find(x => x.id === F.draw); if (d && d.status !== 'pending') F.draw = null; } render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { const nav = navOpen; navOpen = false; F.err = {}; F.regDone = null; if (route()[1] !== 'draw') { const d = Store.s.draws.find(x => x.id === F.draw); if (d && d.status !== 'pending') F.draw = null; } render(nav); scrollTo(0, 0); const ham = nav && $('.t-head .ham'); if (ham) ham.focus({ preventScroll: true }); });
 addEventListener('storage', () => { if (!modal.open) render(); });
 Store.load(); Motion.remember();
 render();

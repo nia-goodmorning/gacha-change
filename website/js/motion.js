@@ -39,7 +39,12 @@ const Motion = (function () {
   }
 
   function bounce(el) { if (el && !calm.matches) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.94)', offset: .25 }, { transform: 'scale(1.045)', offset: .6 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); }
-  function slide(el, dir) { if (!calm.matches) el.animate([{ transform: `translateX(${dir * 56}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2, .8, .2, 1)' }); }
+  /* 換頁滑入：手機由畫面外整頁滑入，電腦短距離滑入；從漢堡選單換頁時，等選單開始收起再滑入 */
+  function slide(el, dir, wait) {
+    if (calm.matches) return;
+    const wide = innerWidth >= 960;
+    el.animate([{ transform: `translateX(${dir * (wide ? 120 : innerWidth)}px)`, opacity: wide ? 0 : .3 }, { transform: 'none', opacity: 1 }], { duration: wide ? 420 : 480, delay: wait ? 140 : 0, fill: 'backwards', easing: 'cubic-bezier(.22, .8, .24, 1)' });
+  }
 
   /* 滑動底色對齊目前選項 */
   function thumbs(jump) {
@@ -52,10 +57,10 @@ const Motion = (function () {
       if (still) { t.offsetWidth; t.style.transition = ''; }
     });
   }
-  function play() {
+  function play(viaNav) {
     thumbs();
     hot.forEach(el => bounce(el.closest('.s-nav') ? el.querySelector('img') : el)); hot = [];
-    if (entered) { slide(entered.el, order.indexOf(entered.el.dataset.key) < order.indexOf(entered.from) ? -1 : 1); entered = null; }
+    if (entered) { slide(entered.el, !viaNav && order.indexOf(entered.el.dataset.key) < order.indexOf(entered.from) ? -1 : 1, viaNav); entered = null; }
     tokens();
   }
 
