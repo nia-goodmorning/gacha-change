@@ -6,7 +6,7 @@
 - `js/store.js`：代幣、庫存與抽選的所有規則。日後接正式後端時替換這一層。
 - `js/student.js`、`js/staff.js`：兩端畫面。`js/app.js`：切換頁面與按鈕動作。`js/qr.js`：產生 QR Code。
 - `js/motion.js`：按鈕回彈、滑動底色、頁面滑入、代幣數字滾動、扭蛋揭曉。
-- `js/posters.js`：兩張海報的主視覺，扭蛋可漂浮。海報改版時由 `海報1.svg`（期末出清）、`海報2.svg`（開學交換）重新轉出。
+- `js/posters.js`：兩張海報的主視覺，扭蛋可漂浮。海報改版時由 `海報1.svg`（期末募集）、`海報2.svg`（開學交換）重新轉出。
 - 系統開啟「減少動態效果」時，所有動畫會自動關閉。
 - `css/tokens.css`：品牌色彩與字體。`css/style.css`：版面與元件。
 - 選擇身分頁的插圖為 `assets/gate-left.svg`、`gate-right.svg`、`gate-machine.svg`（扭蛋機），掉落的扭蛋由 `js/app.js` 產生。

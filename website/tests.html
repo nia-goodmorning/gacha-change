@@ -23,7 +23,7 @@ T('登記合格物品：代幣 0 → 1，並新增取得紀錄', () => { fresh()
 T('同一物品編號不能重複發幣', () => { const r = Store.register(item()); return all(eq(r.ok, false), eq(st(A).tokens, 1)); });
 T('未通過審核不能登記，也不發幣', () => { const r = Store.register(item({ id: 'GC-9002', passed: false })); return all(eq(r.ok, false), eq(st(A).tokens, 1)); });
 T('學號格式錯誤會被拒絕', () => eq(Store.register(item({ id: 'GC-9003', owner: '123' })).ok, false));
-T('期末出清階段不能兌換、不能抽選', () => all(eq(Store.redeem(st(A).voucher, 1).ok, false), eq(Store.draw('living', 'CARD-001').ok, false)));
+T('期末募集階段不能兌換、不能抽選', () => all(eq(Store.redeem(st(A).voucher, 1).ok, false), eq(Store.draw('living', 'CARD-001').ok, false)));
 let used;
 T('兌換：代幣 1 → 0，並新增兌換紀錄', () => { Store.setPhase('exchange'); used = st(A).voucher; const r = Store.redeem(used, 1); return all(eq(r.ok, true), eq([st(A).tokens, st(A).log[1].type, st(A).log[1].bal], [0, 'redeem', 0])); });
 T('用過的兌換憑證不能再次核銷', () => all(eq(Store.redeem(used, 1).ok, false), eq(st(A).tokens, 0)));
