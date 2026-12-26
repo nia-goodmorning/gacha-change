@@ -4,16 +4,20 @@
 <link rel="stylesheet" href="website/css/tokens.css">
 <style>
 * { box-sizing: border-box; } body { margin: 0; font: 500 16px/1.65 var(--font); color: var(--ink); background: var(--cream); } h1, h2, p { margin: 0; }
-main { max-width: 1240px; margin: auto; padding: 32px 24px 64px; display: grid; gap: 24px; } h1 { font-size: 28px; } h2 { font-size: 21px; }
+main { max-width: 1240px; margin: auto; padding: 32px 24px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; } h1 { font-size: 28px; } h2 { font-size: 21px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; } button { font: inherit; color: inherit; cursor: pointer; border: 2px solid var(--line); background: var(--white); border-radius: var(--r-full); padding: 6px 18px; } button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--white); font-weight: 700; } button:focus-visible { outline: 3px solid var(--orange-deep); outline-offset: 2px; }
+nav { gap: 16px 40px; } nav > div { display: grid; gap: 8px; } nav h2 { font-size: 16px; } nav h2 span { font-weight: 500; } nav p { display: flex; flex-wrap: wrap; gap: 8px; }
+.now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 20px; border-radius: var(--r-m); background: var(--blue); } .now strong { font-size: 21px; } svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pair { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; } .pair section { display: grid; gap: 12px; width: 390px; max-width: 100%; } .pair.wide section { width: 100%; }
-iframe { width: 100%; height: 760px; border: 2px solid var(--line); border-radius: var(--r-m); background: var(--white); }
+.pair h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .tag { background: var(--ink); color: var(--white); font-size: 14px; padding: 2px 12px; border-radius: var(--r-full); }
+.view { height: 760px; overflow: hidden; border: 2px solid var(--line); border-radius: var(--r-m); background: var(--white); } iframe { display: block; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
 .t { overflow-x: auto; background: var(--white); border-radius: var(--r-m); padding: 8px 24px; } table { width: 100%; min-width: 640px; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 2px solid var(--line); } tr:last-child td { border: 0; }
 </style></head><body><main>
 <h1>修正前後對照</h1>
-<p>選擇頁面，兩個版本會一起切換。兩版的展示資料各自獨立，學生端請先在兩邊各點一次展示帳號登入。</p>
+<p>選擇頁面，兩個版本會一起切換。學生端以行動裝置版呈現，工作人員端有行動裝置版與電腦版。兩版的展示資料各自獨立，學生端請先在兩邊各點一次展示帳號登入。</p>
 <nav id="pages" aria-label="選擇頁面"></nav>
-<div class="pair" id="pair"><section><h2>修正前（第一版）</h2><iframe id="a" title="第一版網站" src="website-v1/index.html#/s/home"></iframe></section><section><h2>修正後（目前版本）</h2><iframe id="b" title="目前版本網站" src="website/index.html#/s/home"></iframe></section></div>
+<p class="now" id="now" aria-live="polite"></p>
+<div class="pair" id="pair"><section><h2>修正前（第一版）<span class="tag"></span></h2><div class="view"><iframe id="a" title="第一版網站"></iframe></div></section><section><h2>修正後（目前版本）<span class="tag"></span></h2><div class="view"><iframe id="b" title="目前版本網站"></iframe></div></section></div>
 <h2>修改項目</h2>
 <div class="t"><table><thead><tr><th>項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
 <tr><td>學生端導覽 icon</td><td>借用扭蛋機、扭蛋與類別圖示</td><td>首頁、代幣、紀錄、庫存專用圖示</td></tr>
@@ -22,7 +26,7 @@ iframe { width: 100%; height: 760px; border: 2px solid var(--line); border-radiu
 <tr><td>庫存切換類別</td><td>頁面高度改變，按鈕上下跳動</td><td>按鈕位置固定</td></tr>
 <tr><td>開學交換主視覺</td><td>缺少手的圖形，多一塊空白條</td><td>插圖完整，並依最新海報更新</td></tr>
 <tr><td>按鈕與狀態切換</td><td>直接切換</td><td>微幅回彈，底色滑到新選項</td></tr>
-<tr><td>切換頁面</td><td>直接切換</td><td>依分頁方向滑入</td></tr>
+<tr><td>切換頁面</td><td>直接切換</td><td>手機整頁滑入、電腦短距離滑入；從漢堡選單換頁時，選單收起後新頁面接著滑入</td></tr>
 <tr><td>抽選結果</td><td>直接顯示</td><td>扭蛋搖晃、打開，再出現物品</td></tr>
 <tr><td>代幣餘額</td><td>直接換數字</td><td>數字滾動，並顯示增減數量</td></tr>
 <tr><td>登記、兌換、領取完成</td><td>只有文字</td><td>加上打勾動畫</td></tr>
@@ -30,18 +34,38 @@ iframe { width: 100%; height: 760px; border: 2px solid var(--line); border-radiu
 <tr><td>期末出清日期</td><td>2027/01/06 – 01/09</td><td>2027/01/06（三）– 01/09（六）</td></tr>
 <tr><td>開學交換副標</td><td>讓好物陪你展開新學期！</td><td>快來轉出好物吧！</td></tr>
 <tr><td>開學交換提醒</td><td>請出示數位代幣兌換憑證</td><td>請出示數位代幣憑證與我們兌換實體代幣</td></tr>
+<tr><td>工作人員端選單（行動裝置版）</td><td>選項橫向排列，需要左右滑動</td><td>左側漢堡選單，點開後一次看到全部選項</td></tr>
 <tr><td>展示列</td><td>固定顯示</td><td>可以收起或展開</td></tr>
 <tr><td>展示列外觀</td><td>下緣沒有陰影</td><td>下緣加上淡陰影，較容易辨識</td></tr>
 <tr><td>首頁扭蛋</td><td>靜止</td><td>緩慢漂浮</td></tr>
 </tbody></table></div>
 </main><script>
 const P = [['s/home', '首頁'], ['s/wallet', '代幣'], ['s/records', '紀錄'], ['s/stock', '庫存'], ['t/dashboard', '管理首頁'], ['t/register', '物品登記'], ['t/items', '物品管理'], ['t/redeem', '代幣兌換'], ['t/draw', '扭蛋抽選']];
-const nav = document.querySelector('#pages');
-function show(k) {
-  document.querySelector('#a').src = 'website-v1/index.html#/' + k; document.querySelector('#b').src = 'website/index.html#/' + k;
-  document.querySelector('#pair').classList.toggle('wide', k[0] === 't');
-  nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+const DEVICE = {
+  m: { name: '行動裝置版', note: '手機直式畫面，寬度約 390px', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>' },
+  d: { name: '電腦版', note: '寬螢幕畫面，寬度 1200px，依視窗等比縮小', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M12 16.5V20M8 20h8"/></svg>' },
+};
+const WHO = { s: '學生端', t: '工作人員端' }, GROUPS = [['m', 's'], ['m', 't'], ['d', 't']]; // 裝置、角色
+const PC = 1200, PC_H = 760; // 電腦版固定以這個尺寸呈現，再縮放到框內，視窗變窄也不會變成手機版面
+const $ = q => document.querySelector(q), nav = $('#pages');
+let dev = 'm';
+function fit() {
+  document.querySelectorAll('.view').forEach(v => {
+    const f = v.firstElementChild, k = dev === 'd' ? v.clientWidth / PC : 1;
+    f.style.cssText = dev === 'd' ? `width:${PC}px;height:${PC_H}px;transform:scale(${k})` : '';
+    v.style.height = dev === 'd' ? PC_H * k + 4 + 'px' : '';
+  });
 }
-nav.innerHTML = P.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === 's/home'}">${n}</button>`).join('');
+function show(dk) {
+  const k = dk.slice(2); dev = dk[0]; const d = DEVICE[dev];
+  $('#pair').classList.toggle('wide', dev === 'd'); fit();
+  $('#a').src = 'website-v1/index.html#/' + k; $('#b').src = 'website/index.html#/' + k;
+  $('#now').innerHTML = `${d.icon}<strong>${d.name}</strong><span>${WHO[k[0]]}・${P.find(p => p[0] === k)[1]}｜${d.note}</span>`;
+  document.querySelectorAll('.tag').forEach(t => { t.textContent = d.name; });
+  nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === dk));
+}
+nav.innerHTML = GROUPS.map(([x, w]) => `<div><h2>${DEVICE[x].name}<span>（${WHO[w]}）</span></h2><p>${P.filter(p => p[0][0] === w).map(([k, n]) => `<button data-k="${x}:${k}">${n}</button>`).join('')}</p></div>`).join('');
 nav.addEventListener('click', e => { if (e.target.dataset.k) show(e.target.dataset.k); });
+new ResizeObserver(fit).observe($('#pair'));
+show('m:s/home');
 </script></body></html>
