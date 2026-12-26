@@ -8,12 +8,20 @@
 #eggs { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
 #eggs i { position: absolute; left: 0; top: 0; width: 40px; height: 40px; will-change: transform; } #eggs svg { display: block; width: 100%; height: 100%; }
 main { background: var(--white); border-radius: var(--r-l); padding: 40px 28px; width: min(480px, 100%); display: grid; gap: 16px; text-align: center; justify-items: center; } img { width: min(280px, 80%); } h1 { font-size: 21px; margin: 8px 0; }
-a { width: 100%; padding: 14px 24px; border-radius: var(--r-full); font-weight: 700; color: inherit; text-decoration: none; background: var(--orange); } a + a { background: var(--green); } a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } p { margin: 0; font-size: 14px; }
+nav { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+a { display: grid; place-content: center; padding: 13px 4px; border-radius: var(--r-full); font-weight: 700; color: inherit; text-decoration: none; background: var(--green); } a small { font-size: 14px; font-weight: 500; line-height: 1.4; }
+.full { grid-column: 1 / -1; } .main { background: var(--orange); } .out { background: var(--white); border: 2px solid var(--ink); padding-block: 11px; } a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } p { margin: 0; font-size: 14px; }
 </style></head><body><div id="eggs" aria-hidden="true"></div><main>
 <img src="website/assets/logo-orange.svg" alt="扭轉乾坤 GACHA CHANGE">
 <h1>學期末宿舍二手交換日</h1>
-<a href="website/index.html" target="_blank" rel="noopener" aria-label="開啟網站（另開視窗）">開啟網站</a>
-<a href="compare.html" target="_blank" rel="noopener" aria-label="修正前後對照（另開視窗）">修正前後對照</a>
+<nav aria-label="所有連結（都會另開視窗）">
+<a class="full main" href="website/index.html" target="_blank" rel="noopener">活動頁面</a>
+<a href="compare.html" target="_blank" rel="noopener">修正前後對照</a>
+<a href="test-record.html" target="_blank" rel="noopener">測試紀錄</a>
+<a class="full" href="website/tests.html" target="_blank" rel="noopener">自動測試頁<small>開啟後會自動執行 23 項測試</small></a>
+<a class="out" href="https://www.figma.com/design/ptS6OM9J5fIL1lfIyG4tDc" target="_blank" rel="noopener">Figma 設計檔</a>
+<a class="out" href="https://github.com/nia-goodmorning/gacha-change" target="_blank" rel="noopener">GitHub 原始檔</a>
+</nav>
 <p>期末專題展示原型，學號、姓名與物品皆為模擬資料。</p>
 </main><script>
 const EGG = '<svg viewBox="137.6 1694.3 40.1 40.1"><path fill="#fffabe" d="M139.57,1712.53c3.87,5.87,10.52,9.76,18.07,9.76s14.2-3.88,18.07-9.76c-.91-9.17-8.65-16.34-18.07-16.34s-17.15,7.16-18.07,16.34Z"/><path fill="#fff216" d="M175.74,1715.77c-4.33,5.18-10.84,8.47-18.1,8.47s-13.77-3.3-18.1-8.47c.73,9.36,8.55,16.74,18.1,16.74s17.37-7.37,18.1-16.74Z"/></svg>';
