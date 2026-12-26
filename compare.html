@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>扭轉乾坤網站：修正前後對照</title>
+<link rel="stylesheet" href="website/css/tokens.css">
+<style>
+* { box-sizing: border-box; } body { margin: 0; font: 500 16px/1.65 var(--font); color: var(--ink); background: var(--cream); } h1, h2, p { margin: 0; }
+main { max-width: 1240px; margin: auto; padding: 32px 24px 64px; display: grid; gap: 24px; } h1 { font-size: 28px; } h2 { font-size: 21px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; } button { font: inherit; color: inherit; cursor: pointer; border: 2px solid var(--line); background: var(--white); border-radius: var(--r-full); padding: 6px 18px; } button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--white); font-weight: 700; } button:focus-visible { outline: 3px solid var(--orange-deep); outline-offset: 2px; }
+.pair { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; } .pair section { display: grid; gap: 12px; width: 390px; max-width: 100%; } .pair.wide section { width: 100%; }
+iframe { width: 100%; height: 760px; border: 2px solid var(--line); border-radius: var(--r-m); background: var(--white); }
+.t { overflow-x: auto; background: var(--white); border-radius: var(--r-m); padding: 8px 24px; } table { width: 100%; min-width: 640px; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 2px solid var(--line); } tr:last-child td { border: 0; }
+</style></head><body><main>
+<h1>修正前後對照</h1>
+<p>選擇頁面，兩個版本會一起切換。兩版的展示資料各自獨立，學生端請先在兩邊各點一次展示帳號登入。</p>
+<nav id="pages" aria-label="選擇頁面"></nav>
+<div class="pair" id="pair"><section><h2>修正前（第一版）</h2><iframe id="a" title="第一版網站" src="website-v1/index.html#/s/home"></iframe></section><section><h2>修正後（目前版本）</h2><iframe id="b" title="目前版本網站" src="website/index.html#/s/home"></iframe></section></div>
+<h2>修改項目</h2>
+<div class="t"><table><thead><tr><th>項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody>
+<tr><td>學生端導覽 icon</td><td>借用扭蛋機、扭蛋與類別圖示</td><td>首頁、代幣、紀錄、庫存專用圖示</td></tr>
+<tr><td>首頁左上方</td><td>沒有標準字 LOGO</td><td>與其他頁面一致</td></tr>
+<tr><td>橘色頁首</td><td>只有學號，會隨頁面滑走</td><td>加入「您好！（學生姓名）」，固定在上方</td></tr>
+<tr><td>庫存切換類別</td><td>頁面高度改變，按鈕上下跳動</td><td>按鈕位置固定</td></tr>
+<tr><td>開學交換主視覺</td><td>缺少手的圖形，多一塊空白條</td><td>插圖完整，並依最新海報更新</td></tr>
+<tr><td>按鈕與狀態切換</td><td>直接切換</td><td>微幅回彈，底色滑到新選項</td></tr>
+<tr><td>切換頁面</td><td>直接切換</td><td>依分頁方向滑入</td></tr>
+<tr><td>抽選結果</td><td>直接顯示</td><td>扭蛋搖晃、打開，再出現物品</td></tr>
+<tr><td>代幣餘額</td><td>直接換數字</td><td>數字滾動，並顯示增減數量</td></tr>
+<tr><td>登記、兌換、領取完成</td><td>只有文字</td><td>加上打勾動畫</td></tr>
+<tr><td>對話框</td><td>直接出現</td><td>由下方彈出</td></tr>
+<tr><td>期末出清日期</td><td>2027/01/06 – 01/09</td><td>2027/01/06（三）– 01/09（六）</td></tr>
+<tr><td>開學交換副標</td><td>讓好物陪你展開新學期！</td><td>快來轉出好物吧！</td></tr>
+<tr><td>開學交換提醒</td><td>請出示數位代幣兌換憑證</td><td>請出示數位代幣憑證與我們兌換實體代幣</td></tr>
+<tr><td>展示列</td><td>固定顯示</td><td>可以收起或展開</td></tr>
+<tr><td>展示列外觀</td><td>下緣沒有陰影</td><td>下緣加上淡陰影，較容易辨識</td></tr>
+<tr><td>首頁扭蛋</td><td>靜止</td><td>緩慢漂浮</td></tr>
+</tbody></table></div>
+</main><script>
+const P = [['s/home', '首頁'], ['s/wallet', '代幣'], ['s/records', '紀錄'], ['s/stock', '庫存'], ['t/dashboard', '管理首頁'], ['t/register', '物品登記'], ['t/items', '物品管理'], ['t/redeem', '代幣兌換'], ['t/draw', '扭蛋抽選']];
+const nav = document.querySelector('#pages');
+function show(k) {
+  document.querySelector('#a').src = 'website-v1/index.html#/' + k; document.querySelector('#b').src = 'website/index.html#/' + k;
+  document.querySelector('#pair').classList.toggle('wide', k[0] === 't');
+  nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+}
+nav.innerHTML = P.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === 's/home'}">${n}</button>`).join('');
+nav.addEventListener('click', e => { if (e.target.dataset.k) show(e.target.dataset.k); });
+</script></body></html>

@@ -1,0 +1,10 @@
+# 扭轉乾坤 GACHA CHANGE
+
+學期末宿舍二手交換日的活動網站原型（期末專題）。
+
+- `website/`：目前版本的網站
+- `website-v1/`：修正前的第一版
+- `compare.html`：修正前後對照
+
+學號、姓名、物品與紀錄皆為模擬資料，資料只存在觀看者自己的瀏覽器。
+字體為源泉圓體（GenSenRounded2 TW），採 SIL Open Font License 1.1。
