@@ -1,9 +1,16 @@
-<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>核心邏輯測試</title>
-<link rel="stylesheet" href="css/tokens.css"><style>body{font:500 16px/1.7 var(--font);color:var(--ink);background:var(--cream);max-width:860px;margin:auto;padding:32px 20px}h1{font-weight:700}li{padding:8px 0;border-bottom:2px solid var(--line);list-style:none}ul{padding:0}b{display:inline-block;min-width:52px;text-align:center;border-radius:99px;margin-right:10px;background:var(--green)}.x b{background:var(--orange)}</style></head>
-<body><h1>核心邏輯測試</h1><p id="sum"></p><ul id="out"></ul><p>測試使用獨立的儲存空間，不會影響展示資料。</p>
-<script>const STORE_KEY = 'gacha-change-test';</script><script src="js/data.js"></script><script src="js/store.js"></script>
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>核心邏輯測試</title>
+<link rel="stylesheet" href="css/tokens.css"><style>body{font:500 16px/1.7 var(--font);color:var(--ink);background:var(--cream);max-width:860px;margin:auto;padding:32px 20px}h1{font-weight:700}li{padding:8px 0;border-bottom:2px solid var(--line);list-style:none}ul{padding:0}b{display:inline-block;min-width:52px;text-align:center;border-radius:99px;margin-right:10px;background:var(--green)}.x b{background:var(--orange)}
+#run{position:sticky;top:0;z-index:1;background:var(--cream);padding:12px 0 16px;border-bottom:2px solid var(--line)}#run p{margin:0}#row{display:flex;justify-content:space-between;gap:16px;font-weight:700}#now{min-height:3.4em}
+#bar{height:20px;margin:8px 0;border-radius:var(--r-full);background:var(--white);border:2px solid var(--ink);overflow:hidden}#bar i{display:block;height:100%;width:0;border-radius:var(--r-full);background:var(--green);transition:width .12s linear}#bar.bad i{background:var(--orange)}
+button{font:inherit;font-weight:700;color:var(--white);background:var(--ink);border:0;border-radius:var(--r-full);padding:8px 22px;cursor:pointer}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid var(--orange-deep);outline-offset:2px}@media(prefers-reduced-motion:reduce){#bar i{transition:none}}</style></head>
+<body><h1>核心邏輯測試</h1><div id="run"><p id="row"><span id="sum" role="status">準備測試</span><span id="pct">0%</span></p>
+<div id="bar" role="progressbar" aria-label="測試進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+<p id="now"></p><button id="again" disabled>重新測試</button></div>
+<ul id="out"></ul><p>測試使用獨立的儲存空間，不會影響展示資料。</p>
+<script>const STORE_KEY = 'gacha-change-test-' + Math.random().toString(36).slice(2); // 每次開啟各自獨立，同時開兩個分頁也不會互相影響</script><script src="js/data.js"></script><script src="js/store.js"></script>
 <script>
-const res = []; const T = (n, f) => { let e = ''; try { const r = f(); if (r !== true) e = String(r); } catch (x) { e = String(x); } res.push([n, e]); };
+const tests = [], T = (n, f) => tests.push([n, f]);
+const check = f => { try { const r = f(); return r === true ? '' : String(r); } catch (x) { return String(x); } };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b) || `預期 ${JSON.stringify(b)}，實際 ${JSON.stringify(a)}`;
 const all = (...r) => r.find(x => x !== true) || true;
 const st = id => Store.load().students[id], A = 'B11400001', B = 'B11400002';
@@ -38,8 +45,21 @@ T('待領取的物品不能更改大類', () => { fresh('exchange'); const r = S
 T('重新載入後資料仍然保留', () => { fresh('exchange'); Store.draw('wear', 'CARD-009'); const a = JSON.stringify(Store.s); Store.load(); return eq(JSON.stringify(Store.s) === a && Store.s.draws.length === 1, true); });
 T('重置後恢復初始資料', () => { Store.seed(); return eq([Store.s.phase, Store.s.items.length, Store.s.draws.length], ['collect', 112, 0]); });
 
-localStorage.removeItem(STORE_KEY);
-const bad = res.filter(r => r[1]).length;
-document.getElementById('sum').textContent = `${res.length} 項測試，通過 ${res.length - bad} 項，失敗 ${bad} 項`;
-document.getElementById('out').innerHTML = res.map(([n, e]) => `<li class="${e ? 'x' : ''}"><b>${e ? '失敗' : '通過'}</b>${n}${e ? '<br>' + e : ''}</li>`).join('');
+/* 依序執行。每項實際只需幾毫秒，因此間隔 PAUSE 毫秒再跑下一項，才看得到進度 */
+const PAUSE = 150, $ = q => document.querySelector(q), clean = () => localStorage.removeItem(STORE_KEY);
+async function run() {
+  let bad = 0; $('#again').disabled = true; $('#out').replaceChildren(); $('#bar').className = '';
+  const show = n => { const p = Math.round(n / tests.length * 100); $('#bar i').style.width = p + '%'; $('#bar').setAttribute('aria-valuenow', p); $('#pct').textContent = p + '%'; };
+  show(0); $('#sum').textContent = '測試中';
+  for (const [i, [name, f]] of tests.entries()) {
+    $('#now').textContent = `第 ${i + 1}／${tests.length} 項：${name}`;
+    await new Promise(r => setTimeout(r, PAUSE));
+    const e = check(f), li = document.createElement('li'), b = document.createElement('b');
+    b.textContent = e ? '失敗' : '通過'; li.append(b, name); if (e) { bad++; li.className = 'x'; li.append(document.createElement('br'), e); $('#bar').className = 'bad'; }
+    $('#out').append(li); show(i + 1);
+  }
+  clean(); $('#again').disabled = false;
+  $('#sum').textContent = `${tests.length} 項測試，通過 ${tests.length - bad} 項，失敗 ${bad} 項`; $('#now').textContent = bad ? '請查看下方標示「失敗」的項目。' : '測試完成，全部通過。';
+}
+$('#again').addEventListener('click', run); addEventListener('pagehide', clean); run();
 </script></body></html>
